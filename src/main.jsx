@@ -8,12 +8,27 @@ import { ReservationPanel, DYODPanel, InventoryPanel, ReservationsAdmin, DYODFee
 import { GameRoom } from './GameRoom.jsx';
 
 const menu = [
-  { id: 1, category: 'Cocktails', name: 'Haystack', zh: 'Haystack', desc: 'Signature cocktail', zhDesc: '招牌鸡尾酒', price: null, emoji: '🍸', image: '/images/01-haystack.webp' },
-  { id: 2, category: 'Cocktails', name: 'Paper Plane', zh: 'Paper Plane', desc: 'Signature cocktail', zhDesc: '招牌鸡尾酒', price: null, emoji: '🍹', image: '/images/02-paper-plane.webp' },
-  { id: 3, category: 'Cocktails', name: 'Rosita', zh: 'Rosita', desc: 'Signature cocktail', zhDesc: '招牌鸡尾酒', price: null, emoji: '🥃', image: '/images/03-rosita.webp' },
-  { id: 4, category: 'Cocktails', name: 'Oolong Osmanthus Negroni', zh: '乌龙桂花 Negroni', desc: 'Oolong tea and osmanthus signature cocktail', zhDesc: '乌龙茶与桂花风味特调', price: null, emoji: '🍊', image: '/images/04-oolong-osmanthus-negroni.webp' },
-  { id: 5, category: 'Cocktails', name: 'Oolong Osmanthus White Negroni', zh: '乌龙桂花 White Negroni', desc: 'White Negroni with oolong tea and osmanthus', zhDesc: '乌龙茶与桂花风味白 Negroni', price: null, emoji: '🍸', image: '/images/05-oolong-osmanthus-white-negroni.webp' },
-  { id: 6, category: 'Cocktails', name: 'Aviation', zh: 'Aviation', desc: 'Classic floral cocktail', zhDesc: '经典花香风味鸡尾酒', price: null, emoji: '🪻', image: '/images/06-aviation.webp' }
+  {id:1,name:"Haystack",zh:"Haystack",desc:"Ace Bar signature cocktail",zhDesc:"Ace Bar 招牌鸡尾酒",image:"/images/01-haystack.webp",recipe:""},
+  {id:2,name:"Paper Plane",zh:"Paper Plane",desc:"Modern classic",zhDesc:"现代经典鸡尾酒",image:"/images/02-paper-plane.webp",recipe:""},
+  {id:3,name:"Negroni",zh:"Negroni",desc:"Classic Negroni · choose your gin",zhDesc:"经典 Negroni · 选择 Gin",image:"/images/04-oolong-osmanthus-negroni.webp",recipe:"30ml Gin · 30ml Campari · 30ml Sweet Vermouth",variants:[{name:'Normal Gin',zh:'普通 Gin'},{name:'Oolong Osmanthus Infused Gin',zh:'乌龙桂花浸泡 Gin'}]},
+  {id:4,name:"White Negroni",zh:"White Negroni",desc:"Bright aromatic Negroni variation",zhDesc:"清新芳香的 Negroni 变奏",image:"/images/05-oolong-osmanthus-white-negroni.webp",recipe:"45ml Gin · 30ml Suze · 30ml Lillet Blanc",variants:[{name:'Normal Gin',zh:'普通 Gin'},{name:'Oolong Osmanthus Infused Gin',zh:'乌龙桂花浸泡 Gin'}]},
+  {id:5,name:"Aviation",zh:"Aviation",desc:"Classic floral cocktail",zhDesc:"经典花香鸡尾酒",image:"/images/06-aviation.webp",recipe:"45ml Gin · 10ml syrup · 20ml lime juice · 10ml violet liqueur · 20ml egg white"},
+  {id:6,name:"泡泡百香果",zh:"泡泡百香果",desc:"Passion Fruit Fizz",zhDesc:"百香果特调",image:"",recipe:"45ml Gin · 45ml orange juice · 15–20ml lemon juice · 15ml passion fruit syrup · 5ml milk"},
+  {id:7,name:"东八区",zh:"东八区",desc:"East Eight",zhDesc:"东八区特调",image:"",recipe:"45ml Vodka · 15ml Aperol · 12.5ml passion fruit syrup · 20ml pineapple juice · 15ml lime juice"},
+  {id:8,name:"Elderflower Breeze",zh:"镜花水月",desc:"Elderflower Breeze",zhDesc:"接骨木花风味特调",image:"",recipe:"45ml Rum · 22.5ml elderflower liqueur · 5ml syrup · 22.5ml lime juice · 22.5ml pineapple juice"},
+  {id:9,name:"Love Language",zh:"第五爱",desc:"Berry & floral cocktail",zhDesc:"莓果花香特调",image:"",recipe:"45ml Lillet Rouge · 15ml Chambord · 45ml cranberry juice · 15ml elderflower syrup"},
+  {id:10,name:"Aviation Star",zh:"Aviation Star",desc:"Guest favourite · Best 1",zhDesc:"人气推荐 · Best 1",image:"",recipe:"45ml Gin · 10ml syrup · 20ml lime juice · 10ml violet liqueur · 20ml egg white"},
+  {id:11,name:"床第之间",zh:"床第之间",desc:"Brandy & rum citrus cocktail",zhDesc:"白兰地与白朗姆柑橘特调",image:"",recipe:"22.5ml Brandy · 22.5ml white Rum · 20ml Cointreau · 15ml lemon juice"},
+  {id:12,name:"老茉莉",zh:"老茉莉",desc:"Gin, Campari and citrus",zhDesc:"Gin、Campari 与柑橘",image:"",recipe:"45ml Gin · 10ml Campari · 15ml Cointreau · 20ml lemon juice"},
+  {id:13,name:"Vesper",zh:"Vesper",desc:"Spirit-forward classic",zhDesc:"经典烈酒风味",image:"",recipe:"40ml Gin · 8ml Vodka · 10ml Lillet Blanc · 7ml St-Germain"},
+  {id:14,name:"Cosmopolitan",zh:"大都会",desc:"Citrus, cranberry and vodka",zhDesc:"柑橘蔓越莓伏特加",image:"",recipe:"45ml Vodka · 15ml Cointreau · 15ml lime juice · 30ml cranberry juice · 7.5ml syrup"},
+  {id:15,name:"Gimlet",zh:"Gimlet",desc:"Gin and lime classic",zhDesc:"Gin 与青柠经典组合",image:"",recipe:"45ml Gin · 22.5ml lime juice · 15ml simple syrup"},
+  {id:16,name:"Daiquiri",zh:"Daiquiri",desc:"Balanced rum sour",zhDesc:"平衡清爽的朗姆酸酒",image:"",recipe:"45ml Rum · 22.5ml lime juice · 15ml simple syrup"},
+  {id:17,name:"Raspberry Breeze",zh:"富贵花开",desc:"Raspberry gin cocktail",zhDesc:"覆盆子 Gin 果香特调",image:"",recipe:"45ml Gin · 30ml raspberry liqueur · 7.5ml syrup · 22.5ml lemon juice"},
+  {id:18,name:"Boulevardier",zh:"林荫大道",desc:"Whiskey, Campari and vermouth",zhDesc:"威士忌、Campari 与味美思",image:"",recipe:"45ml Whiskey · 30ml Campari · 20ml sweet vermouth"},
+  {id:19,name:"Rosita",zh:"Rosita",desc:"Tequila-led bittersweet classic",zhDesc:"龙舌兰苦甜经典",image:"",recipe:"45ml Tequila · 15ml Dry Vermouth · 20ml Campari · 15ml Sweet Vermouth · 1 dash bitters"},
+  {id:20,name:"茉莉",zh:"茉莉",desc:"Gin, orange liqueur and lemon",zhDesc:"Gin、橙味利口酒与柠檬",image:"",recipe:"45ml Gin · 12.5ml Campari · 7.5ml Cointreau · 22.5ml lemon juice · 7.5ml syrup"},
+  {id:21,name:"Jungle Bird",zh:"丛林鸟",desc:"Tropical and bittersweet",zhDesc:"热带果香与苦甜交织",image:"",recipe:"45ml dark Rum · 7.5ml Campari · 15ml lime juice · 45ml pineapple juice · 5ml syrup"}
 ];
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
