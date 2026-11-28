@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 
-export function ReservationPanel({supabase, lang='en'}) {
+export function ReservationPanel({supabase, lang='en', guestName=''}) {
   const zh=lang==='zh';
-  const [form,setForm]=useState({name:'',contact:'',date:'',time:'',party:'2',notes:''});
+  const [form,setForm]=useState({name:guestName||'',contact:'',date:'',time:'',party:'2',notes:''});
   const [message,setMessage]=useState('');
   const submit=async e=>{
     e.preventDefault();
