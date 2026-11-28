@@ -140,12 +140,25 @@ function App() {
   const cancelCustomerOrder = async order => {
     if (!order.trackingToken || !supabase) { setNotice(t('This order cannot be cancelled from this device.','此订单无法从本设备取消。')); return; }
     if (!window.confirm(t('Cancel this order?','确定取消这笔订单吗？'))) return;
+    // Remove it immediately for a responsive customer experience; restore it if the server rejects cancellation.
+    const previousOrders = orders;
+    const optimisticOrders = previousOrders.filter(o => o.id !== order.id);
+    setOrders(optimisticOrders);
+    localStorage.setItem('bar-orders', JSON.stringify(optimisticOrders));
+    setSent(false);
+    setNotice(t('Cancelling order…','正在取消订单…'));
     setBusy(true);
     const {data,error}=await supabase.rpc('cancel_customer_order',{p_order_id:order.id,p_tracking_token:order.trackingToken});
     setBusy(false);
-    if(error||!data?.ok){setNotice(data?.message||error?.message||t('This order can no longer be cancelled.','此订单已无法取消。'));return;}
-    setOrders(current=>{const next=current.filter(o=>o.id!==order.id);localStorage.setItem('bar-orders',JSON.stringify(next));return next;});
-    setSent(false);
+    if(error||!data?.ok){
+      setOrders(current => {
+        const restored = current.some(o => o.id === order.id) ? current : [order, ...current];
+        localStorage.setItem('bar-orders', JSON.stringify(restored));
+        return restored;
+      });
+      setNotice(data?.message||error?.message||t('This order can no longer be cancelled.','此订单已无法取消。'));
+      return;
+    }
     setNotice(t('Order cancelled and removed from your list.','订单已取消，并已从你的订单列表中清除。'));
   };
   const clearCustomerOrderHistory = () => {
