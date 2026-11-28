@@ -269,3 +269,9 @@ body::before{
 .game-history-item>span{color:#987344;font-size:12px;font-weight:800;white-space:nowrap}
 .game-history-item p{margin:0;color:#4f5a4e;font-size:13px;line-height:1.55;overflow-wrap:anywhere}
 @media(max-width:520px){.game-history-item{grid-template-columns:62px minmax(0,1fr);gap:8px}}
+
+
+/* Game Room: readable per-game instructions */
+.game-rules-note{margin:12px 0 18px;padding:13px 15px;border-left:3px solid #b58b50;border-radius:8px;background:rgba(255,255,255,.62)}
+.game-rules-note>b{display:block;margin-bottom:5px;color:#987344;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.game-rules-note p{margin:0;color:#566052;font-size:13px;line-height:1.65}
