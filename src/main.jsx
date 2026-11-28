@@ -33,7 +33,25 @@ const menu = [
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 const supabase = supabaseUrl && supabaseKey ? createClient(supabaseUrl, supabaseKey) : null;
-const money = n => '
+const money = n => '$' + Number(n).toFixed(2);
+
+class AdminErrorBoundary extends React.Component {
+  constructor(props) { super(props); this.state = { error: null }; }
+  static getDerivedStateFromError(error) { return { error }; }
+  componentDidCatch(error, info) { console.error('Ace Bar admin render error:', error, info); }
+  render() {
+    if (this.state.error) return <div style={{padding:'32px',maxWidth:'900px',margin:'40px auto',background:'#211b1a',color:'#fff',borderRadius:'16px'}}>
+      <h2>后台页面发生错误</h2>
+      <p>请把下面这段错误文字发给 ChatGPT，以便修复：</p>
+      <pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere',color:'#ffd0bd'}}>{String(this.state.error?.stack || this.state.error)}</pre>
+      <button onClick={() => location.reload()}>重新载入</button>
+    </div>;
+    return this.props.children;
+  }
+}
+
+function App() {
+  const isAdmin = new URLSearchParams(location.search).get('admin') === '1';
   const [lang, setLang] = useState('en');
   const [tab, setTab] = useState('menu');
   const [adminSection, setAdminSection] = useState('orders');
