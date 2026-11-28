@@ -37,7 +37,7 @@ export function GameRoom({supabase,lang='en',guestName=''}) {
     const {data,error}=await supabase.rpc('game_get_room',{p_room:id,p_token:sessionToken||null});
     if(error||!data?.room){setMessage(tr('Could not load room. Please refresh.','无法读取房间，请刷新页面。'));return;}
     setRoom(data.room);setPlayers(data.players||[]);setRounds(data.rounds||[]);setPlayerId(data.player_id||'');setMyDice(data.my_dice||[]);
-    if(data.room.game_state?.last_result)setLastResult(data.room.game_state.last_result);
+    setLastResult(data.room.game_state?.last_result||null);
   };
   useEffect(()=>{
     loadLobby();
@@ -53,6 +53,7 @@ export function GameRoom({supabase,lang='en',guestName=''}) {
   },[room?.id,token]);
   const saveSession=data=>{
     const s={...data};localStorage.setItem('ace-game-session',JSON.stringify(s));
+    setLastResult(null);setMessage('');
     setToken(s.player_token||'');setHostToken(s.host_token||'');setPlayerId(s.player_id||'');loadRoom(s.room_id,s.player_token||'');
   };
   const createRoom=async e=>{
