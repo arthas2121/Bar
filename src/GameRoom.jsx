@@ -80,6 +80,17 @@ export function GameRoom({supabase,lang='en',guestName=''}) {
     if(error)setMessage(error.message);loadRoom(room.id);
   };
   const leave=()=>{localStorage.removeItem('ace-game-session');setRoom(null);setPlayers([]);setRounds([]);setToken('');setHostToken('');setPlayerId('');setMyDice([]);setLastResult(null);setMessage('');};
+  const gameInstructions=type=>{
+    const copy={
+      liars_dice:tr('Each player gets five private dice. On your turn, raise the bid or challenge the previous bid. A challenge reveals all dice.','每人有五颗私有骰子。轮到你时，提高叫价或质疑上一位玩家。质疑后会揭晓所有骰子。'),
+      high_low:tr('Choose High (4–6) or Low (1–3), then roll one die. A correct guess earns one point.','选择大（4–6）或小（1–3），然后掷一颗骰子。猜对得一分。'),
+      higher_lower:tr('A card is shown, then predict whether the next card has a higher or lower rank. Correct guesses earn one point. Equal ranks do not score.','先显示一张牌，再猜下一张牌点数更大还是更小。猜对得一分；点数相同不计分。'),
+      red_black:tr('Predict whether the next card is red (♥ ♦) or black (♠ ♣). Correct guesses earn one point.','猜下一张牌是红色（♥ ♦）还是黑色（♠ ♣）。猜对得一分。'),
+      kings_cup:tr('Take turns drawing a card and follow its light-hearted group prompt. All prompts are optional.','轮流抽牌并完成对应的轻松互动提示。所有互动都可以自愿跳过。'),
+      dare_or_drink:tr('Take turns drawing a harmless party challenge. You can always pass or choose another challenge.','轮流抽取无压力的派对挑战。你随时可以跳过或换一个挑战。')
+    };
+    return copy[type]||'';
+  };
   const roundSummary=result=>{
     if(!result)return '';
     if(result.type==='challenge')return `${result.bidder||''} ${tr('bid','叫价')} ${result.bid?.count||''} × ${result.bid?.face||''}; ${tr('actual','实际')} ${result.actual_count??'—'} · ${tr('Winner','胜者')}: ${result.winner||'—'}`;
@@ -121,6 +132,7 @@ export function GameRoom({supabase,lang='en',guestName=''}) {
       {room.status==='waiting'&&hostToken&&<button disabled={busy||players.length<2} onClick={startGame}>{tr('Start game','开始游戏')}</button>}
       {room.status==='playing'&&<div className="game-play-area">
         <h3>{tr('Round','第')} {room.game_state?.round||1}</h3>
+        <div className="game-rules-note"><b>{tr('How to play','游戏规则')}</b><p>{gameInstructions(room.game_type)}</p></div>
         {room.game_type==='liars_dice'?(()=>{
           const order=[...players].sort((a,b)=>new Date(a.joined_at)-new Date(b.joined_at)||a.id.localeCompare(b.id));
           const turn=order[room.game_state?.current_turn||0];
@@ -143,7 +155,7 @@ export function GameRoom({supabase,lang='en',guestName=''}) {
         })():<>
           {['higher_lower','red_black','high_low'].includes(room.game_type)&&<label>{tr('Your guess','你的猜测')}<select value={guess} onChange={e=>setGuess(e.target.value)}>{(room.game_type==='red_black'?[['red',tr('Red','红色')],['black',tr('Black','黑色')]]:room.game_type==='high_low'?[['higher',tr('High · 4–6','大 · 4–6')],['lower',tr('Low · 1–3','小 · 1–3')]]:[['higher',tr('Higher','更大')],['lower',tr('Lower','更小')]]).map(x=><option key={x[0]} value={x[0]}>{x[1]}</option>)}</select></label>}
           <button disabled={busy} onClick={()=>play('play')}>{room.game_type==='high_low'?tr('Roll dice','掷骰子'):room.game_type==='higher_lower'||room.game_type==='red_black'?tr('Draw next card','翻开下一张牌'):tr('Draw a card','抽一张牌')}</button>
-          {lastResult&&<div className="game-last-result"><b>{tr('Latest result','最新结果')}</b><p>{lastResult.player||''} · {lastResult.first_card&&<strong>{lastResult.first_card} → {lastResult.next_card}</strong>} {lastResult.card&&<strong>{lastResult.card}</strong>} {lastResult.correct!==undefined?(lastResult.correct?tr('Correct · +1 point','猜对了 · +1 分'):tr('Not quite','没猜中')):''} {lastResult.prompt||lastResult.challenge||lastResult.message||''} {lastResult.roll?lastResult.roll:''}</p></div>}
+          {lastResult&&<div className="game-last-result"><b>{tr('Latest result','最新结果')}</b><p>{lastResult.player||''} · {lastResult.first_card&&<strong>{lastResult.first_card} → {lastResult.next_card}</strong>} {lastResult.card&&<strong>{lastResult.card}</strong>} {lastResult.correct!==undefined?(lastResult.correct?tr('Correct · +1 point','猜对了 · +1 分'):tr('Not quite','没猜中')):''} {lastResult.prompt||lastResult.challenge||lastResult.message||''} {lastResult.roll?lastResult.roll:''} {lastResult.points_earned!==undefined&&<strong> · +{lastResult.points_earned} {tr('pts','分')}</strong>}</p></div>}
         </>}
         {hostToken&&<button className="game-finish" disabled={busy} onClick={finish}>{tr('End game & show results','结束游戏并公布结果')}</button>}
       </div>}
