@@ -275,3 +275,9 @@ body::before{
 .game-rules-note{margin:12px 0 18px;padding:13px 15px;border-left:3px solid #b58b50;border-radius:8px;background:rgba(255,255,255,.62)}
 .game-rules-note>b{display:block;margin-bottom:5px;color:#987344;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
 .game-rules-note p{margin:0;color:#566052;font-size:13px;line-height:1.65}
+
+
+/* Customer order history controls and cancellation state */
+.clear-local-orders{padding:9px 13px;border:1px solid rgba(52,70,56,.22);border-radius:999px;background:transparent;color:#52634c;font-size:12px;font-weight:700;cursor:pointer}
+.customer-cancel-order{margin:8px 0 4px;padding:9px 14px!important;border-radius:999px!important;background:#8e493c!important;color:#fff!important;font-size:12px}
+.cancelled-note{display:block;margin:8px 0;color:#8e493c;font-weight:700}
