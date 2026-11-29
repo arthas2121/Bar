@@ -26,7 +26,7 @@ const menu = [
   {id:16,name:"Daiquiri",zh:"Daiquiri",desc:"Balanced rum sour",zhDesc:"平衡清爽的朗姆酸酒",image:"",recipe:"45ml Rum · 22.5ml lime juice · 15ml simple syrup"},
   {id:17,name:"Raspberry Breeze",zh:"富贵花开",desc:"Raspberry gin cocktail",zhDesc:"覆盆子 Gin 果香特调",image:"",recipe:"45ml Gin · 30ml raspberry liqueur · 7.5ml syrup · 22.5ml lemon juice"},
   {id:18,name:"Boulevardier",zh:"林荫大道",desc:"Whiskey, Campari and vermouth",zhDesc:"威士忌、Campari 与味美思",image:"",recipe:"45ml Whiskey · 30ml Campari · 20ml sweet vermouth"},
-  {id:19,name:"Rosita",zh:"Rosita",desc:"Tequila-led bittersweet classic",zhDesc:"龙舌兰苦甜经典",image:"",recipe:"45ml Tequila · 15ml Dry Vermouth · 20ml Campari · 15ml Sweet Vermouth · 1 dash bitters"},
+  {id:19,name:"Rosita",zh:"Rosita",desc:"Tequila-led bittersweet classic",zhDesc:"龙舌兰苦甜经典",image:"/images/03-rosita.webp",recipe:"45ml Tequila · 15ml Dry Vermouth · 20ml Campari · 15ml Sweet Vermouth · 1 dash bitters"},
   {id:20,name:"茉莉",zh:"茉莉",desc:"Gin, orange liqueur and lemon",zhDesc:"Gin、橙味利口酒与柠檬",image:"",recipe:"45ml Gin · 12.5ml Campari · 7.5ml Cointreau · 22.5ml lemon juice · 7.5ml syrup"},
   {id:21,name:"Jungle Bird",zh:"丛林鸟",desc:"Tropical and bittersweet",zhDesc:"热带果香与苦甜交织",image:"",recipe:"45ml dark Rum · 7.5ml Campari · 15ml lime juice · 45ml pineapple juice · 5ml syrup"}
 ];
