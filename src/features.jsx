@@ -10,10 +10,10 @@ export function ReservationPanel({supabase, lang='en', guestName=''}) {
   const submit=async e=>{
     e.preventDefault();
     if(!supabase){setMessage(zh?'预约服务暂不可用':'Reservations are unavailable right now.');return;}
-    if(!form.email&&!form.phone){setMessage(zh?'请至少填写邮箱或手机号':'Enter an email address or phone number.');return;}
+    if(!form.name.trim()||!form.email.trim()){setMessage(zh?'姓名和邮箱为必填项。':'Name and email are required.');return;}
     const accessToken=crypto.randomUUID();
     const {data,error}=await supabase.from('bar_reservations').insert({
-      guest_name:form.name,contact:form.email||form.phone,email:form.email||null,phone:form.phone||null,
+      guest_name:form.name.trim(),contact:form.email.trim(),email:form.email.trim(),phone:form.phone.trim()||null,
       reservation_date:form.date,reservation_time:form.time,party_size:Number(form.party),notes:form.notes,
       access_token:accessToken
     }).select('id').single();
@@ -38,13 +38,13 @@ export function ReservationPanel({supabase, lang='en', guestName=''}) {
     const timer=setInterval(()=>loadReservation(lookup),15000);
     return ()=>clearInterval(timer);
   },[lookup,supabase]);
-  const statusText=s=>({requested:zh?'待处理':'Pending',confirmed:zh?'已确认':'Confirmed',declined:zh?'已婉拒':'Declined'})[s]||s;
+  const statusText=s=>({requested:zh?'待处理':'Pending',confirmed:zh?'已确认':'Confirmed',declined:zh?'已婉拒':'Declined',cancelled:zh?'已取消':'Cancelled'})[s]||s;
   return <section className="visit-panel" id="visit">
     <div><div className="eyebrow">{zh?'预约到店':'RESERVATIONS'}</div><h2>{zh?'计划你的到店时光。':'Plan your visit.'}</h2><p>{zh?'提交预约申请后，可在下方查看详情和确认状态。':'Submit a request, then track its details and status below.'}</p></div>
     <form className="reservation-form" onSubmit={submit}>
-      <input placeholder={zh?'姓名':'Your name'} value={form.name} onChange={e=>setForm({...form,name:e.target.value})} required/>
-      <input type="email" placeholder={zh?'邮箱（用于邮件通知）':'Email for notifications'} value={form.email} onChange={e=>setForm({...form,email:e.target.value})}/>
-      <input type="tel" placeholder={zh?'手机号（含国家区号，用于短信）':'Phone with country code for SMS'} value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})}/>
+      <label className="reservation-field"><span>{zh?'姓名（必填）':'Name (required)'}</span><input autoComplete="name" placeholder={zh?'请输入姓名':'Enter your name'} value={form.name} onChange={e=>setForm({...form,name:e.target.value})} required/></label>
+      <label className="reservation-field"><span>{zh?'电子邮箱（必填，用于预约通知）':'Email address (required for reservation updates)'}</span><input type="email" autoComplete="email" placeholder={zh?'请输入电子邮箱':'Enter your email address'} value={form.email} onChange={e=>setForm({...form,email:e.target.value})} required/></label>
+      <label className="reservation-field"><span>{zh?'电话号码（选填）':'Phone number (optional)'}</span><input type="tel" autoComplete="tel" placeholder={zh?'请输入电话号码':'Enter your phone number'} value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})}/></label>
       <input aria-label="Date" type="date" min={new Date().toISOString().slice(0,10)} value={form.date} onChange={e=>setForm({...form,date:e.target.value})} required/>
       <input aria-label="Time" type="time" value={form.time} onChange={e=>setForm({...form,time:e.target.value})} required/>
       <select value={form.party} onChange={e=>setForm({...form,party:e.target.value})}>{[1,2,3,4,5,6,7,8,9,10,11,12].map(n=><option key={n} value={n}>{n} {zh?'位客人':'guests'}</option>)}</select>
