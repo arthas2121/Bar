@@ -92,9 +92,16 @@ Deno.serve(async (req) => {
     }
 
     const { data: r, error } = await admin.from("bar_reservations")
-      .select("guest_name,email,phone,reservation_date,reservation_time,party_size,notes,status")
-      .eq("id", reservation_id).single();
-    if (error || !r) throw new Error("Reservation not found");
+      .select("id,guest_name,email,phone,reservation_date,reservation_time,party_size,notes,status")
+      .eq("id", reservation_id).maybeSingle();
+    if (error) {
+      console.error("Reservation lookup failed", { projectRef, reservationId: reservation_id, code: error.code, message: error.message, details: error.details, hint: error.hint });
+      throw new Error(`Reservation lookup failed (${error.code || "unknown"}): ${error.message}`);
+    }
+    if (!r) {
+      console.error("Reservation row not found", { projectRef, reservationId: reservation_id });
+      throw new Error(`Reservation not found in project ${projectRef} for id ${reservation_id}`);
+    }
 
     const detail = `\n\nGuest: ${r.guest_name}\nDate: ${r.reservation_date}\nTime: ${String(r.reservation_time).slice(0,5)}\nParty: ${r.party_size}\nNotes: ${r.notes || "-"}`;
     const msg = messages[event];
