@@ -22,6 +22,11 @@ const messages = {
     en: "We’re sorry, but we can’t accept this reservation.",
     zh: "很抱歉，Ace Bar 目前无法接受这次预约。",
   },
+  cancelled: {
+    subject: "Your Ace Bar reservation was cancelled",
+    en: "Your Ace Bar reservation has been cancelled.",
+    zh: "你的 Ace Bar 预约已取消。",
+  },
 };
 
 Deno.serve(async (req) => {
