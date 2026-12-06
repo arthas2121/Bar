@@ -175,7 +175,34 @@ export function ReservationsAdmin({supabase}) {
   const [busy,setBusy]=useState(false);
   const load=async()=>{const {data,error}=await supabase.from('bar_reservations').select('*').order('created_at',{ascending:false});if(error)setMessage(error.message);else setRows(data||[]);};
   useEffect(()=>{if(supabase)load();},[supabase]);
-  const update=async(id,status)=>{setBusy(true);const {error}=await supabase.from('bar_reservations').update({status}).eq('id',id);if(error)setMessage(error.message);else {const notice=await supabase.functions.invoke('reservation-notifications',{body:{reservation_id:id,event:status}});if(notice.error)setMessage('状态已更新，但通知发送失败：'+notice.error.message);load();}setBusy(false);};
+  const update=async(id,status)=>{
+    setBusy(true);setMessage('');
+    const {error}=await supabase.from('bar_reservations').update({status}).eq('id',id);
+    if(error){setMessage('预约状态更新失败：'+error.message);}
+    else {
+      const notice=await supabase.functions.invoke('reservation-notifications',{body:{reservation_id:id,event:status}});
+      if(notice.error){
+        let detail=notice.error.message||'Unknown function error';
+        const context=notice.error.context;
+        try {
+          const payload=typeof context?.json==='function'?await context.json():null;
+          if(payload?.error) detail=payload.error;
+          else if(payload?.message) detail=payload.message;
+        } catch {
+          try { const body=typeof context?.text==='function'?await context.text():''; if(body) detail=body.slice(0,500); } catch {}
+        }
+        const httpStatus=context?.status?(' (HTTP '+context.status+')'):'';
+        setMessage('预约状态已更新，但通知发送失败：'+detail+httpStatus);
+      } else {
+        const results=notice.data?.results||{};
+        const failed=Object.entries(results).filter(([,v])=>String(v).startsWith('failed'));
+        if(failed.length) setMessage('预约状态已更新，但通知渠道返回失败：'+failed.map(([k,v])=>k+': '+v).join('；'));
+        else setMessage('预约状态已更新，通知功能已执行。');
+      }
+      load();
+    }
+    setBusy(false);
+  };
   const remove=async(id)=>{if(!confirm('确定删除这条预约记录？删除后无法恢复。'))return;setBusy(true);const {error}=await supabase.from('bar_reservations').delete().eq('id',id);setMessage(error?error.message:'预约记录已删除。');setBusy(false);load();};
   const clear=async()=>{if(!confirm('确定清空所有预约记录？此操作无法恢复。'))return;setBusy(true);const {error}=await supabase.from('bar_reservations').delete().not('id','is',null);setMessage(error?error.message:'所有预约记录已清空。');setBusy(false);load();};
   const statusText=s=>({requested:'待处理',pending:'待处理',confirmed:'已确认',declined:'已婉拒',cancelled:'已取消'})[s]||s;
