@@ -2,28 +2,59 @@ import React, { useEffect, useState } from 'react';
 
 export function ReservationPanel({supabase, lang='en', guestName=''}) {
   const zh=lang==='zh';
-  const [form,setForm]=useState({name:guestName||'',contact:'',date:'',time:'',party:'2',notes:''});
+  const [form,setForm]=useState({name:guestName||'',email:'',phone:'',date:'',time:'',party:'2',notes:''});
   const [message,setMessage]=useState('');
+  const [lookup,setLookup]=useState(()=>localStorage.getItem('ace-reservation-token')||'');
+  const [reservation,setReservation]=useState(null);
+  const [lookupBusy,setLookupBusy]=useState(false);
   const submit=async e=>{
     e.preventDefault();
     if(!supabase){setMessage(zh?'预约服务暂不可用':'Reservations are unavailable right now.');return;}
-    const {error}=await supabase.from('bar_reservations').insert({
-      guest_name:form.name,contact:form.contact,reservation_date:form.date,
-      reservation_time:form.time,party_size:Number(form.party),notes:form.notes
-    });
-    setMessage(error?error.message:(zh?'预约申请已发送，我们会与你确认。':'Request sent — our team will confirm with you.'));
+    if(!form.email&&!form.phone){setMessage(zh?'请至少填写邮箱或手机号':'Enter an email address or phone number.');return;}
+    const accessToken=crypto.randomUUID();
+    const {data,error}=await supabase.from('bar_reservations').insert({
+      guest_name:form.name,contact:form.email||form.phone,email:form.email||null,phone:form.phone||null,
+      reservation_date:form.date,reservation_time:form.time,party_size:Number(form.party),notes:form.notes,
+      access_token:accessToken
+    }).select('id').single();
+    if(error){setMessage(error.message);return;}
+    localStorage.setItem('ace-reservation-token',accessToken);
+    setLookup(accessToken);
+    await supabase.functions.invoke('reservation-notifications',{body:{reservation_id:data.id,event:'requested',access_token:accessToken}});
+    await loadReservation(accessToken);
+    setMessage(zh?'预约申请已发送。详情和处理状态会显示在下方。':'Request sent. Your reservation details and status are shown below.');
   };
+  const loadReservation=async token=>{
+    if(!supabase||!token)return;
+    setLookupBusy(true);
+    const {data,error}=await supabase.rpc('get_customer_reservation',{p_access_token:token});
+    setLookupBusy(false);
+    if(error){setMessage(zh?'暂时无法读取预约，请稍后重试。':'Could not load reservation. Please try again.');return;}
+    setReservation(data?.[0]||data||null);
+  };
+  useEffect(()=>{if(lookup)loadReservation(lookup);},[supabase]);
+  useEffect(()=>{
+    if(!lookup||!supabase)return;
+    const timer=setInterval(()=>loadReservation(lookup),15000);
+    return ()=>clearInterval(timer);
+  },[lookup,supabase]);
+  const statusText=s=>({requested:zh?'待处理':'Pending',confirmed:zh?'已确认':'Confirmed',declined:zh?'已婉拒':'Declined'})[s]||s;
   return <section className="visit-panel" id="visit">
-    <div><div className="eyebrow">{zh?'预约到店':'RESERVATIONS'}</div><h2>{zh?'计划你的到店时光。':'Plan your visit.'}</h2><p>{zh?'提交预约申请，工作人员会与你确认。':'Send a reservation request and our team will confirm the details.'}</p></div>
+    <div><div className="eyebrow">{zh?'预约到店':'RESERVATIONS'}</div><h2>{zh?'计划你的到店时光。':'Plan your visit.'}</h2><p>{zh?'提交预约申请后，可在下方查看详情和确认状态。':'Submit a request, then track its details and status below.'}</p></div>
     <form className="reservation-form" onSubmit={submit}>
       <input placeholder={zh?'姓名':'Your name'} value={form.name} onChange={e=>setForm({...form,name:e.target.value})} required/>
-      <input placeholder={zh?'电话或邮箱':'Phone or email'} value={form.contact} onChange={e=>setForm({...form,contact:e.target.value})} required/>
+      <input type="email" placeholder={zh?'邮箱（用于邮件通知）':'Email for notifications'} value={form.email} onChange={e=>setForm({...form,email:e.target.value})}/>
+      <input type="tel" placeholder={zh?'手机号（含国家区号，用于短信）':'Phone with country code for SMS'} value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})}/>
       <input aria-label="Date" type="date" min={new Date().toISOString().slice(0,10)} value={form.date} onChange={e=>setForm({...form,date:e.target.value})} required/>
       <input aria-label="Time" type="time" value={form.time} onChange={e=>setForm({...form,time:e.target.value})} required/>
       <select value={form.party} onChange={e=>setForm({...form,party:e.target.value})}>{[1,2,3,4,5,6,7,8,9,10,11,12].map(n=><option key={n} value={n}>{n} {zh?'位客人':'guests'}</option>)}</select>
       <textarea placeholder={zh?'备注（选填）':'Notes (optional)'} value={form.notes} onChange={e=>setForm({...form,notes:e.target.value})}/>
       <button>{zh?'提交预约申请':'Request a reservation'} ↗</button>{message&&<p className="form-message">{message}</p>}
     </form>
+    <div className="reservation-tracker">
+      <div className="eyebrow">{zh?'我的预约':'MY RESERVATION'}</div><h3>{zh?'预约详情与状态':'Reservation details & status'}</h3>
+      {reservation?<article className="ordercard"><div className="orderhead"><b>{reservation.guest_name} · {reservation.party_size} {zh?'位客人':'guests'}</b><span>{statusText(reservation.status)}</span></div><p>{reservation.reservation_date} · {String(reservation.reservation_time||'').slice(0,5)}</p>{reservation.email&&<p>{reservation.email}</p>}{reservation.phone&&<p>{reservation.phone}</p>}{reservation.notes&&<p>{zh?'备注：':'Notes: '}{reservation.notes}</p>}</article>:<p>{lookupBusy?(zh?'正在读取…':'Loading…'):(zh?'提交预约后，这里会显示详情。':'Your reservation will appear here after submission.')}</p>}
+    </div>
   </section>;
 }
 
@@ -143,7 +174,7 @@ export function ReservationsAdmin({supabase}) {
   const [message,setMessage]=useState('');
   const load=async()=>{const {data,error}=await supabase.from('bar_reservations').select('*').order('created_at',{ascending:false});if(error)setMessage(error.message);else setRows(data||[]);};
   useEffect(()=>{if(supabase)load();},[supabase]);
-  const update=async(id,status)=>{const {error}=await supabase.from('bar_reservations').update({status}).eq('id',id);if(error)setMessage(error.message);else load();};
+  const update=async(id,status)=>{const {error}=await supabase.from('bar_reservations').update({status}).eq('id',id);if(error)setMessage(error.message);else {await supabase.functions.invoke('reservation-notifications',{body:{reservation_id:id,event:status}});load();}};
   const statusText=s=>({pending:'待处理',confirmed:'已确认',declined:'已婉拒'})[s]||s;
   return <section className="inventory-panel"><div className="eyebrow">顾客预约</div><h2>预约申请管理</h2>{message&&<p>{message}</p>}{rows.length===0?<p>目前还没有预约申请。</p>:rows.map(r=><article className="ordercard" key={r.id}><div className="orderhead"><b>{r.guest_name} · {r.party_size} 位客人</b><span>{statusText(r.status)}</span></div><p>{r.reservation_date} {String(r.reservation_time).slice(0,5)} · {r.contact}</p>{r.notes&&<p>备注：{r.notes}</p>}<div className="statusactions"><button onClick={()=>update(r.id,'confirmed')}>确认预约</button><button onClick={()=>update(r.id,'declined')}>婉拒预约</button></div></article>)}</section>;
 }
