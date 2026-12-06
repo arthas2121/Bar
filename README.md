@@ -40,9 +40,10 @@ Ace Bar is configured as a private home bar: orders are complimentary, there is 
 The latest customer UI includes a reservation request form and a Design Your Own Drink questionnaire. Staff can manage reservation requests and the ingredient inventory at `/?admin=1`.
 
 1. In Supabase Dashboard → SQL Editor, run the updated `supabase/schema.sql` from this repository. This creates `bar_reservations` and `bar_ingredients` with row-level security.
-2. In Supabase Dashboard → Edge Functions, deploy the function in `supabase/functions/generate-dyod/index.ts` with the function name `generate-dyod`.
-3. In Supabase Edge Function secrets, add `GEMINI_API_KEY`. Keep this key server-side only; never add it to Vercel frontend environment variables.
-4. Sign in to the staff dashboard, add your available ingredients, and test a DYOD creation and reservation request.
+2. In Supabase Dashboard → Edge Functions, deploy `supabase/functions/generate-dyod/index.ts` with the function name `generate-dyod`.
+3. Also deploy `supabase/functions/reservation-notifications/index.ts` with the exact function name `reservation-notifications`. The staff dashboard calls this function after confirming, declining, or cancelling a reservation. If it is not deployed, the reservation status can update while the notification call returns a non-2xx error.
+4. In Supabase Edge Function secrets, add `GEMINI_API_KEY`. For email notifications, also configure `RESEND_API_KEY` and `RESERVATION_FROM_EMAIL`; for SMS, configure `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, and `TWILIO_FROM_NUMBER`. Email/SMS provider secrets are optional, but without them that channel will not send. Keep all secrets server-side; never add them to Vercel frontend environment variables.
+5. Sign in to the staff dashboard, add your available ingredients, and test a DYOD creation and reservation request.
 
 DYOD sends the guest's mood/personality/flavour answers and the currently available inventory to the secure Edge Function. The function asks the AI to create a recipe using only the supplied inventory and validates the ingredient names before returning it. Reservation requests are stored in Supabase and visible to signed-in staff.
 
