@@ -18,8 +18,8 @@ const menu = [
   {id:8,name:"Elderflower Breeze",zh:"镜花水月",desc:"Elderflower Breeze",zhDesc:"接骨木花风味特调",image:"",recipe:"45ml Rum · 22.5ml elderflower liqueur · 5ml syrup · 22.5ml lime juice · 22.5ml pineapple juice"},
   {id:9,name:"Love Language",zh:"第五爱",desc:"Berry & floral cocktail",zhDesc:"莓果花香特调",image:"",recipe:"45ml Lillet Rouge · 15ml Chambord · 45ml cranberry juice · 15ml elderflower syrup"},
   {id:10,name:"Aviation Star",zh:"Aviation Star",desc:"Guest favourite · Best 1",zhDesc:"人气推荐 · Best 1",image:"/images/10-aviation-star.webp",recipe:"45ml Gin · 10ml syrup · 20ml lime juice · 10ml violet liqueur · 20ml egg white"},
-  {id:11,name:"床第之间",zh:"床第之间",desc:"Brandy & rum citrus cocktail",zhDesc:"白兰地与白朗姆柑橘特调",image:"",recipe:"22.5ml Brandy · 22.5ml white Rum · 20ml Cointreau · 15ml lemon juice"},
-  {id:12,name:"老茉莉",zh:"老茉莉",desc:"Gin, Campari and citrus",zhDesc:"Gin、Campari 与柑橘",image:"",recipe:"45ml Gin · 10ml Campari · 15ml Cointreau · 20ml lemon juice"},
+  {id:11,name:"床第之间",zh:"床第之间",desc:"Brandy, rum and Cointreau",zhDesc:"白兰地、朗姆酒与君度橙酒",image:"/images/%E5%BA%8A%E7%AC%AC%E4%B9%8B%E9%97%B4.jpg",recipe:"Brandy · Rum · Cointreau"},
+
   {id:13,name:"Vesper",zh:"Vesper",desc:"Spirit-forward classic",zhDesc:"经典烈酒风味",image:"/images/Cinematic%20Vesper%20Cocktail%20at%20the%20Bar.webp",recipe:"40ml Gin · 8ml Vodka · 10ml Lillet Blanc · 7ml St-Germain"},
   {id:14,name:"Cosmopolitan",zh:"大都会",desc:"Citrus, cranberry and vodka",zhDesc:"柑橘蔓越莓伏特加",image:"",recipe:"45ml Vodka · 15ml Cointreau · 15ml lime juice · 30ml cranberry juice · 7.5ml syrup"},
   {id:15,name:"Gimlet",zh:"Gimlet",desc:"Gin and lime classic",zhDesc:"Gin 与青柠经典组合",image:"",recipe:"45ml Gin · 22.5ml lime juice · 15ml simple syrup"},
@@ -27,8 +27,10 @@ const menu = [
   {id:17,name:"Raspberry Breeze",zh:"富贵花开",desc:"Raspberry gin cocktail",zhDesc:"覆盆子 Gin 果香特调",image:"",recipe:"45ml Gin · 30ml raspberry liqueur · 7.5ml syrup · 22.5ml lemon juice"},
   {id:18,name:"Boulevardier",zh:"林荫大道",desc:"Whiskey, Campari and vermouth",zhDesc:"威士忌、Campari 与味美思",image:"",recipe:"45ml Whiskey · 30ml Campari · 20ml sweet vermouth"},
   {id:19,name:"Rosita",zh:"Rosita",desc:"Tequila-led bittersweet classic",zhDesc:"龙舌兰苦甜经典",image:"/images/03-rosita.webp",recipe:"45ml Tequila · 15ml Dry Vermouth · 20ml Campari · 15ml Sweet Vermouth · 1 dash bitters"},
-  {id:20,name:"茉莉",zh:"茉莉",desc:"Gin, orange liqueur and lemon",zhDesc:"Gin、橙味利口酒与柠檬",image:"",recipe:"45ml Gin · 12.5ml Campari · 7.5ml Cointreau · 22.5ml lemon juice · 7.5ml syrup"},
-  {id:21,name:"Jungle Bird",zh:"丛林鸟",desc:"Tropical and bittersweet",zhDesc:"热带果香与苦甜交织",image:"/images/Jungle%20Bird%20Cocktail%20at%20a%20Candlelit%20Bar.webp",recipe:"45ml dark Rum · 7.5ml Campari · 15ml lime juice · 45ml pineapple juice · 5ml syrup"}
+  {id:20,name:"茉莉",zh:"茉莉",desc:"Gin, orange liqueur and lemon",zhDesc:"Gin、橙味利口酒与柠檬",image:"/images/%E8%8C%89%E8%8E%89.jpg",recipe:"45ml Gin · 12.5ml Campari · 7.5ml Cointreau · 22.5ml lemon juice · 7.5ml syrup"},
+  {id:21,name:"Jungle Bird",zh:"丛林鸟",desc:"Tropical and bittersweet",zhDesc:"热带果香与苦甜交织",image:"/images/Jungle%20Bird%20Cocktail%20at%20a%20Candlelit%20Bar.webp",recipe:"45ml dark Rum · 7.5ml Campari · 15ml lime juice · 45ml pineapple juice · 5ml syrup"},
+  {id:22,name:"Begroni",zh:"Begroni",desc:"Beer, sweet vermouth and Campari",zhDesc:"啤酒、甜味美思与金巴利",image:"/images/Begroni.jpg",recipe:"Beer · Sweet Vermouth · Campari"},
+  {id:23,name:"Sidecar",zh:"Sidecar",desc:"Brandy, Cointreau and Lillet Blanc",zhDesc:"白兰地、君度橙酒与莉蕾白葡萄酒",image:"/images/Sidecar.jpg",recipe:"Brandy · Cointreau · Lillet Blanc"}
 ].sort((a,b)=>Number(Boolean(b.image))-Number(Boolean(a.image)));
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
