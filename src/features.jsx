@@ -172,13 +172,15 @@ export function InventoryPanel({supabase}) {
 export function ReservationsAdmin({supabase}) {
   const [rows,setRows]=useState([]);
   const [message,setMessage]=useState('');
+  const [busy,setBusy]=useState(false);
   const load=async()=>{const {data,error}=await supabase.from('bar_reservations').select('*').order('created_at',{ascending:false});if(error)setMessage(error.message);else setRows(data||[]);};
   useEffect(()=>{if(supabase)load();},[supabase]);
-  const update=async(id,status)=>{const {error}=await supabase.from('bar_reservations').update({status}).eq('id',id);if(error)setMessage(error.message);else {await supabase.functions.invoke('reservation-notifications',{body:{reservation_id:id,event:status}});load();}};
-  const statusText=s=>({requested:'待处理',pending:'待处理',confirmed:'已确认',declined:'已婉拒'})[s]||s;
-  return <section className="inventory-panel"><div className="eyebrow">顾客预约</div><h2>预约申请管理</h2>{message&&<p>{message}</p>}{rows.length===0?<p>目前还没有预约申请。</p>:rows.map(r=><article className="ordercard" key={r.id}><div className="orderhead"><b>{r.guest_name} · {r.party_size} 位客人</b><span>{statusText(r.status)}</span></div><p>{r.reservation_date} {String(r.reservation_time).slice(0,5)} · {r.contact}</p>{r.notes&&<p>备注：{r.notes}</p>}<div className="statusactions"><button onClick={()=>update(r.id,'confirmed')}>确认预约</button><button onClick={()=>update(r.id,'declined')}>婉拒预约</button></div></article>)}</section>;
+  const update=async(id,status)=>{setBusy(true);const {error}=await supabase.from('bar_reservations').update({status}).eq('id',id);if(error)setMessage(error.message);else {const notice=await supabase.functions.invoke('reservation-notifications',{body:{reservation_id:id,event:status}});if(notice.error)setMessage('状态已更新，但通知发送失败：'+notice.error.message);load();}setBusy(false);};
+  const remove=async(id)=>{if(!confirm('确定删除这条预约记录？删除后无法恢复。'))return;setBusy(true);const {error}=await supabase.from('bar_reservations').delete().eq('id',id);setMessage(error?error.message:'预约记录已删除。');setBusy(false);load();};
+  const clear=async()=>{if(!confirm('确定清空所有预约记录？此操作无法恢复。'))return;setBusy(true);const {error}=await supabase.from('bar_reservations').delete().not('id','is',null);setMessage(error?error.message:'所有预约记录已清空。');setBusy(false);load();};
+  const statusText=s=>({requested:'待处理',pending:'待处理',confirmed:'已确认',declined:'已婉拒',cancelled:'已取消'})[s]||s;
+  return <section className="inventory-panel"><div className="eyebrow">顾客预约</div><h2>预约申请管理</h2><button className="clear-orders" onClick={clear} disabled={busy||rows.length===0}>清空全部预约</button>{message&&<p>{message}</p>}{rows.length===0?<p>目前还没有预约申请。</p>:rows.map(r=><article className="ordercard" key={r.id}><div className="orderhead"><b>{r.guest_name} · {r.party_size} 位客人</b><span>{statusText(r.status)}</span></div><p>{r.reservation_date} {String(r.reservation_time).slice(0,5)} · {r.email||r.phone||r.contact}</p>{r.notes&&<p>备注：{r.notes}</p>}<div className="statusactions"><button onClick={()=>update(r.id,'confirmed')} disabled={busy}>确认预约</button><button onClick={()=>update(r.id,'declined')} disabled={busy}>婉拒预约</button><button onClick={()=>update(r.id,'cancelled')} disabled={busy}>取消预约</button><button onClick={()=>remove(r.id)} disabled={busy}>删除记录</button></div></article>)}</section>;
 }
-
 
 export function DYODFeedback({supabase,orderId,recipe}) {
   const [rating,setRating]=useState('balanced');
