@@ -34,7 +34,7 @@ Deno.serve(async (req) => {
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const admin = createClient(url, serviceKey);
     const { reservation_id, event, access_token } = await req.json();
-    if (!reservation_id || !["requested", "confirmed", "declined"].includes(event)) {
+    if (!reservation_id || !["requested", "confirmed", "declined", "cancelled"].includes(event)) {
       return new Response(JSON.stringify({ error: "Invalid request" }), { status: 400, headers: { ...cors, "Content-Type": "application/json" } });
     }
 
