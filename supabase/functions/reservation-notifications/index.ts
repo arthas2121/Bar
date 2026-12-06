@@ -59,7 +59,7 @@ Deno.serve(async (req) => {
       }
     } else {
       const auth = req.headers.get("Authorization") || "";
-      const token = auth.replace(/^Bearer\s+/i, "");
+      const token = auth.replace(/^Bearer\\s+/i, "");
       const userClient = createClient(url, anon, { global: { headers: { Authorization: auth } } });
       const { data: userData, error: authError } = await userClient.auth.getUser(token);
       if (authError || !userData?.user) {
@@ -103,7 +103,7 @@ Deno.serve(async (req) => {
       throw new Error(`Reservation not found in project ${projectRef} for id ${reservation_id}`);
     }
 
-    const detail = `\n\nGuest: ${r.guest_name}\nDate: ${r.reservation_date}\nTime: ${String(r.reservation_time).slice(0,5)}\nParty: ${r.party_size}\nNotes: ${r.notes || "-"}`;
+    const detail = `\\n\\nGuest: ${r.guest_name}\\nDate: ${r.reservation_date}\\nTime: ${String(r.reservation_time).slice(0,5)}\\nParty: ${r.party_size}\\nNotes: ${r.notes || "-"}`;
     const msg = messages[event];
     const results: Record<string, string> = {};
 
@@ -113,7 +113,13 @@ Deno.serve(async (req) => {
       const response = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: { "Authorization": `Bearer ${resendKey}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ from: fromEmail, to: [r.email], subject: msg.subject, text: `Hi ${r.guest_name},\n\n${msg.en}\n${msg.zh}${detail}\n\nAce Bar` }),
+        body: JSON.stringify({
+          from: fromEmail,
+          to: [r.email],
+          reply_to: "wuzhekun2964458926@gmail.com",
+          subject: msg.subject,
+          text: `Hi ${r.guest_name},\\n\\n${msg.en}\\n${msg.zh}${detail}\\n\\nAce Bar`,
+        }),
       });
       results.email = response.ok ? "sent" : `failed: ${await response.text()}`;
     } else results.email = r.email ? "not_configured" : "no_email";
