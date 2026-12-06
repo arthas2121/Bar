@@ -34,9 +34,18 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405, headers: cors });
 
   try {
-    const url = Deno.env.get("SUPABASE_URL")!;
-    const anon = Deno.env.get("SUPABASE_ANON_KEY")!;
-    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const url = Deno.env.get("SUPABASE_URL");
+    const anon = Deno.env.get("SUPABASE_ANON_KEY");
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    if (!url || !anon || !serviceKey) {
+      console.error("Reservation notification configuration missing", {
+        hasUrl: !!url, hasAnonKey: !!anon, hasServiceRoleKey: !!serviceKey,
+      });
+      throw new Error("Reservation notification Supabase configuration is incomplete");
+    }
+    const projectRef = (() => {
+      try { return new URL(url).hostname.split(".")[0]; } catch { return "invalid-url"; }
+    })();
     const admin = createClient(url, serviceKey);
     const { reservation_id, event, access_token } = await req.json();
     if (!reservation_id || !["requested", "confirmed", "declined", "cancelled"].includes(event)) {
@@ -52,10 +61,34 @@ Deno.serve(async (req) => {
       const auth = req.headers.get("Authorization") || "";
       const token = auth.replace(/^Bearer\s+/i, "");
       const userClient = createClient(url, anon, { global: { headers: { Authorization: auth } } });
-      const { data: userData } = await userClient.auth.getUser(token);
-      if (!userData?.user) return new Response(JSON.stringify({ error: "Staff sign-in required" }), { status: 401, headers: { ...cors, "Content-Type": "application/json" } });
-      const { data: staff } = await admin.from("staff_users").select("is_active").eq("user_id", userData.user.id).maybeSingle();
-      if (!staff?.is_active) return new Response(JSON.stringify({ error: "Active staff access required" }), { status: 403, headers: { ...cors, "Content-Type": "application/json" } });
+      const { data: userData, error: authError } = await userClient.auth.getUser(token);
+      if (authError || !userData?.user) {
+        console.error("Reservation notification auth validation failed", {
+          projectRef, authError: authError?.message || null,
+        });
+        return new Response(JSON.stringify({ error: "Staff sign-in required" }), { status: 401, headers: { ...cors, "Content-Type": "application/json" } });
+      }
+      const { data: staff, error: staffError } = await admin
+        .from("staff_users")
+        .select("user_id,is_active")
+        .eq("user_id", userData.user.id)
+        .maybeSingle();
+      console.log("Reservation staff authorization diagnostic", {
+        projectRef,
+        authenticatedUserId: userData.user.id,
+        staffRowFound: !!staff,
+        staffActive: staff?.is_active ?? null,
+        staffLookupError: staffError ? {
+          code: staffError.code, message: staffError.message, details: staffError.details,
+        } : null,
+      });
+      if (staffError) {
+        console.error("Staff permission lookup failed", staffError);
+        return new Response(JSON.stringify({ error: "Staff permission lookup failed; check Edge Function logs", code: staffError.code || null }), { status: 500, headers: { ...cors, "Content-Type": "application/json" } });
+      }
+      if (!staff?.is_active) {
+        return new Response(JSON.stringify({ error: "Active staff access required", authenticated_user_id: userData.user.id, project_ref: projectRef, staff_row_found: !!staff, staff_active: staff?.is_active ?? null }), { status: 403, headers: { ...cors, "Content-Type": "application/json" } });
+      }
     }
 
     const { data: r, error } = await admin.from("bar_reservations")
