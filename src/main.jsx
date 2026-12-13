@@ -27,10 +27,10 @@ const menu = [
   {id:17,name:"Raspberry Breeze",zh:"富贵花开",desc:"Raspberry gin cocktail",zhDesc:"覆盆子 Gin 果香特调",image:"",recipe:"45ml Gin · 30ml raspberry liqueur · 7.5ml syrup · 22.5ml lemon juice"},
   {id:18,name:"Boulevardier",zh:"林荫大道",desc:"Whiskey, Campari and vermouth",zhDesc:"威士忌、Campari 与味美思",image:"",recipe:"45ml Whiskey · 30ml Campari · 20ml sweet vermouth"},
   {id:19,name:"Rosita",zh:"Rosita",desc:"Tequila-led bittersweet classic",zhDesc:"龙舌兰苦甜经典",image:"/images/03-rosita.webp",recipe:"45ml Tequila · 15ml Dry Vermouth · 20ml Campari · 15ml Sweet Vermouth · 1 dash bitters"},
-  {id:20,name:"茉莉",zh:"茉莉",desc:"Gin, orange liqueur and lemon",zhDesc:"Gin、橙味利口酒与柠檬",image:"",recipe:"45ml Gin · 12.5ml Campari · 7.5ml Cointreau · 22.5ml lemon juice · 7.5ml syrup"},
+  {id:20,name:"茉莉",zh:"茉莉",desc:"Gin, orange liqueur and lemon",zhDesc:"Gin、橙味利口酒与柠檬",image:"/images/01-Jasmine.jpg",recipe:"45ml Gin · 12.5ml Campari · 7.5ml Cointreau · 22.5ml lemon juice · 7.5ml syrup"},
   {id:21,name:"Jungle Bird",zh:"丛林鸟",desc:"Tropical and bittersweet",zhDesc:"热带果香与苦甜交织",image:"/images/Jungle%20Bird%20Cocktail%20at%20a%20Candlelit%20Bar.webp",recipe:"45ml dark Rum · 7.5ml Campari · 15ml lime juice · 45ml pineapple juice · 5ml syrup"},
   {id:22,name:"Begroni",zh:"Begroni",desc:"Beer, sweet vermouth and Campari",zhDesc:"啤酒、甜味美思与金巴利",image:"",recipe:"Beer · Sweet Vermouth · Campari"},
-  {id:23,name:"Sidecar",zh:"Sidecar",desc:"Brandy, Cointreau and Lillet Blanc",zhDesc:"白兰地、君度橙酒与莉蕾白葡萄酒",image:"",recipe:"Brandy · Cointreau · Lillet Blanc"}
+  {id:23,name:"Sidecar",zh:"Sidecar",desc:"Brandy, Cointreau and Lillet Blanc",zhDesc:"白兰地、君度橙酒与莉蕾白葡萄酒",image:"/images/04-Sidecar.jpg",recipe:"Brandy · Cointreau · Lillet Blanc"}
 ].sort((a,b)=>Number(Boolean(b.image))-Number(Boolean(a.image)));
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
