@@ -21,7 +21,6 @@ const menu = [
   {id:11,name:"床第之间",zh:"床第之间",desc:"Brandy, rum and Cointreau",zhDesc:"白兰地、朗姆酒与君度橙酒",image:"",recipe:"Brandy · Rum · Cointreau"},
 
   {id:13,name:"Vesper",zh:"Vesper",desc:"Spirit-forward classic",zhDesc:"经典烈酒风味",image:"/images/Cinematic%20Vesper%20Cocktail%20at%20the%20Bar.webp",recipe:"40ml Gin · 8ml Vodka · 10ml Lillet Blanc · 7ml St-Germain"},
-  {id:14,name:"Cosmopolitan",zh:"大都会",desc:"Citrus, cranberry and vodka",zhDesc:"柑橘蔓越莓伏特加",image:"",recipe:"45ml Vodka · 15ml Cointreau · 15ml lime juice · 30ml cranberry juice · 7.5ml syrup"},
   {id:15,name:"Gimlet",zh:"Gimlet",desc:"Gin and lime classic",zhDesc:"Gin 与青柠经典组合",image:"",recipe:"45ml Gin · 22.5ml lime juice · 15ml simple syrup"},
   {id:16,name:"Daiquiri",zh:"Daiquiri",desc:"Balanced rum sour",zhDesc:"平衡清爽的朗姆酸酒",image:"",recipe:"45ml Rum · 22.5ml lime juice · 15ml simple syrup"},
   {id:17,name:"Raspberry Breeze",zh:"富贵花开",desc:"Raspberry gin cocktail",zhDesc:"覆盆子 Gin 果香特调",image:"",recipe:"45ml Gin · 30ml raspberry liqueur · 7.5ml syrup · 22.5ml lemon juice"},
